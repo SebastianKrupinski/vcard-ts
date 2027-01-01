@@ -27,6 +27,10 @@ export function encodeProperty(
 	property: VPropertyBaseInterface,
 	version: VCardVersion = VCardVersion.V4_0,
 ): string {
+	assertToken(property.name, 'property name')
+	if (property.hasGroup) assertToken(property.group ?? '', 'property group')
+	for (const parameter of Object.values(property.params)) assertToken(parameter.name, 'parameter name')
+
 	const group = property.hasGroup ? `${property.group}.` : ''
 	const parameters = encodeParameters(property.params)
 	const header = `${group}${property.name}${parameters ? `;${parameters}` : ''}`
@@ -36,6 +40,13 @@ export function encodeProperty(
 		throw new Error('Invalid property line: unescaped line break')
 	}
 	return line
+}
+
+/** Names are written unescaped, so other characters would change the line's structure. */
+function assertToken(value: string, label: string): void {
+	if (!/^[a-z0-9-]+$/i.test(value)) {
+		throw new Error(`Invalid ${label}: ${JSON.stringify(value)} must contain only letters, digits, and hyphens`)
+	}
 }
 
 function encodeTypedPropertyValue(property: VPropertyBaseInterface, version: VCardVersion): string {

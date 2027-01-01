@@ -2,6 +2,7 @@ import { decodePropertyValue } from "../codecs/propertyValue"
 import { VParameterCollectionInterface } from "../parameters/VParameterInterfaces"
 import { VParameterTags, VParameterValueOptions } from "../parameters/VParameterTypes"
 import { VPropertyBaseInterface } from "./VPropertyInterfaces"
+import { generateUUID } from "./internal/generateUUID"
 import { VPropertyValueBase } from "./VPropertyValueBase"
 
 export class VPropertyBase<T = string | string[] | VPropertyValueBase> implements VPropertyBaseInterface<T> {
@@ -22,7 +23,7 @@ export class VPropertyBase<T = string | string[] | VPropertyValueBase> implement
 		params?: VParameterCollectionInterface,
 		defaultValueType: string | readonly string[] = VParameterValueOptions.TEXT,
 	) {
-		this._id = crypto.randomUUID()
+		this._id = generateUUID()
 		this._name = name
 		this._defaultValueType = defaultValueType
 		if (group !== undefined) {

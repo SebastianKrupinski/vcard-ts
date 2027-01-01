@@ -19,10 +19,9 @@ export class VPropertyDateTimeValue extends VPropertyValueBase {
 		// Split on the first T only, so the two parts always rejoin to the original text.
 		const separator = value.indexOf('T')
 		const datePart = separator === -1 ? value : value.slice(0, separator)
-		const timePart = separator === -1 ? '' : value.slice(separator + 1)
-		this._date = new VPropertyDateValue().deserialize(datePart)
-		this._time = new VPropertyTimeValue().deserialize(timePart)
-		if (separator === -1) this._time.clearSource()
+				this._date = new VPropertyDateValue().deserialize(datePart)
+		this._time = new VPropertyTimeValue()
+		if (separator !== -1) this._time.deserialize(value.slice(separator + 1))
 		return this
 	}
 
@@ -33,8 +32,12 @@ export class VPropertyDateTimeValue extends VPropertyValueBase {
 		return time !== '' || this._time.source !== null ? `${date}T${time}` : date
 	}
 
-	/** Stop writing the original text, so the next serialize uses the standard form. */
+	/**
+	 * Stop writing the original text, so the next serialize uses the standard form.
+	 * If either part couldn't be parsed, both are kept so the text isn't half converted.
+	 */
 	clearSource(): void {
+		if ([this._date, this._time].some(part => part.source !== null && !part.hasFields)) return
 		this._date.clearSource()
 		this._time.clearSource()
 	}

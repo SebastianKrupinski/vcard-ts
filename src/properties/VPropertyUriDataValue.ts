@@ -17,7 +17,7 @@ export class VPropertyUriDataValue extends VPropertyValueBase {
 	deserialize(value: string): VPropertyUriDataValue {
 		// Format: data:[<mimetype>][;base64],<data>
 		// PHOTO:data:image/jpeg;base64,MIICajCCAdOgAwIBAgICBEUwDQYJKoZIhv
-		if (value.startsWith('data:')) {
+		if (/^data:/i.test(value)) {
 			const payload = value.substring(5)
 			const separator = payload.indexOf(',')
 			const metadata = separator === -1 ? payload : payload.slice(0, separator)

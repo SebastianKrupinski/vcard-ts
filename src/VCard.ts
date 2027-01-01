@@ -62,7 +62,7 @@ export function deserializeCard(data: string): VCard {
 	data = data.trim()
 	const boundaryLines = normalizeNewlines(data).split('\n')
 	// sanity check - for start tag and end tag
-	if (boundaryLines[0]?.toUpperCase() !== 'BEGIN:VCARD') {
+	if (boundaryLines[0]?.trimEnd().toUpperCase() !== 'BEGIN:VCARD') {
 		throw new Error('Invalid vCard data: missing BEGIN:VCARD')
 	}
 	if (boundaryLines.at(-1)?.toUpperCase() !== 'END:VCARD') {
@@ -168,6 +168,11 @@ export function serialize(cards: VCardInterface | VCardInterface[]): string {
 }
 
 function serializeCard(card: VCardInterface): string {
+	const boundary = card.properties.find(property => /^(BEGIN|END)$/i.test(property.name))
+	if (boundary) {
+		throw new Error(`Invalid vCard data: ${boundary.name} is reserved for card boundaries`)
+	}
+
 	const lines = [
 		'BEGIN:VCARD',
 		`VERSION:${card.version}`,

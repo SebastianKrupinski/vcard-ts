@@ -14,9 +14,10 @@ export class VPropertyGenderValue extends VPropertyValueBase {
 	}
 
 	deserialize(value: string): VPropertyGenderValue {
-		const [sex, identity] = splitPropertyValue(value, ';').map(decodePropertyValue)
+		// Identity is free text, so an unescaped semicolon belongs to it.
+		const [sex, ...identity] = splitPropertyValue(value, ';').map(decodePropertyValue)
 		this._sex = sex || ''
-		this._identity = identity || undefined
+		this._identity = identity.join(';') || undefined
 		return this
 	}
 

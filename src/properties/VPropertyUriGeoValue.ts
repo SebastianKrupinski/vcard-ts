@@ -1,5 +1,20 @@
 import { VPropertyUriValue } from "./VPropertyUriValue"
 
+/** Write a coordinate without an exponent, which neither GEO form allows. */
+function formatCoordinate(value: number): string {
+	if (!Number.isFinite(value)) {
+		throw new Error('Invalid geographic value: latitude and longitude must be finite numbers')
+	}
+	const match = String(value).match(/^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/)
+	if (!match) return String(value)
+
+	const [, sign, integer, fraction = '', exponentText] = match
+	const exponent = Number(exponentText)
+	return exponent < 0
+		? `${sign}0.${'0'.repeat(-exponent - 1)}${integer}${fraction}`
+		: `${sign}${(integer + fraction).padEnd(exponent + 1, '0')}`
+}
+
 export class VPropertyUriGeoValue extends VPropertyUriValue {
 
 	private _latitude: number
@@ -9,7 +24,7 @@ export class VPropertyUriGeoValue extends VPropertyUriValue {
 	private _suffix = ''
 
 	constructor(latitude: number = 0, longitude: number = 0, uri = true) {
-		super(uri ? 'geo' : '', uri ? `${latitude},${longitude}` : `${latitude};${longitude}`)
+		super()
 		this._latitude = latitude
 		this._longitude = longitude
 		this._uri = uri
@@ -23,7 +38,6 @@ export class VPropertyUriGeoValue extends VPropertyUriValue {
 		if (!coordinates || !Number.isFinite(Number(coordinates[1])) || !Number.isFinite(Number(coordinates[2]))) {
 			throw new Error(`Invalid geographic value: ${value}`)
 		}
-		super.deserialize(value)
 		this._uri = uri
 		this._latitude = Number(coordinates[1])
 		this._longitude = Number(coordinates[2])
@@ -35,9 +49,32 @@ export class VPropertyUriGeoValue extends VPropertyUriValue {
 
 	serialize(): string {
 		if (this._source !== null) return this._source
+		const latitude = formatCoordinate(this._latitude)
+		const longitude = formatCoordinate(this._longitude)
 		return this._uri
-			? `geo:${this._latitude},${this._longitude}${this._suffix}`
-			: `${this._latitude};${this._longitude}`
+			? `geo:${latitude},${longitude}${this._suffix}`
+			: `${latitude};${longitude}`
+	}
+
+	// The inherited URI parts are views of the coordinates, so the two can't disagree.
+	get scheme(): string {
+		return this._uri ? 'geo' : ''
+	}
+
+	set scheme(value: string) {
+		if (value !== '' && value.toLowerCase() !== 'geo') {
+			throw new Error(`Invalid geographic value: unsupported scheme ${value}`)
+		}
+		this.uri = value !== ''
+	}
+
+	get reference(): string {
+		const text = this.serialize()
+		return this._uri ? text.slice('geo:'.length) : text
+	}
+
+	set reference(value: string) {
+		this.deserialize(this._uri ? `geo:${value}` : value)
 	}
 
 	get latitude(): number {

@@ -38,9 +38,17 @@ export class VPropertyTimeValue extends VPropertyValueBase {
 		)
 	}
 
-	/** Stop writing the original text, so the next serialize uses the standard form. */
+	/**
+	 * Stop writing the original text, so the next serialize uses the standard form.
+	 * Text that couldn't be parsed has no standard form, so it is kept.
+	 */
 	clearSource(): void {
-		this._source = null
+		if (this.hasFields) this._source = null
+	}
+
+	/** Whether any field is set. False when the source text couldn't be parsed. */
+	get hasFields(): boolean {
+		return [this._hour, this._minute, this._second].some(field => field !== null)
 	}
 
 	type(): string {

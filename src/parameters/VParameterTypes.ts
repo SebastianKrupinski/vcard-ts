@@ -12,7 +12,7 @@ export const VParameterTags = {
 	PID: 'PID',
 	TZ: 'TZ',
 	GEO: 'GEO',
-	SORT_AS: 'SORT_AS',
+	SORT_AS: 'SORT-AS',
 	CHARSET: 'CHARSET',
 	ENCODING: 'ENCODING',
 }
@@ -23,6 +23,7 @@ export const VParameterValueOptions = {
 	DATE: 'DATE',
 	TIME: 'TIME',
 	DATE_TIME: 'DATE-TIME',
+	DATE_AND_OR_TIME: 'DATE-AND-OR-TIME',
 	TIMESTAMP: 'TIMESTAMP',
 	BOOLEAN: 'BOOLEAN',
 	INTEGER: 'INTEGER',

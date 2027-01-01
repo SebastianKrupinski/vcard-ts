@@ -1,5 +1,3 @@
-const encoder = new TextEncoder()
-
 export function normalizeNewlines(value: string): string {
 	return value.replace(/\r\n/g, '\n').replace(/\r/g, '\n')
 }
@@ -8,21 +6,26 @@ export function keepableSource(value: string): string | null {
 	return /[\r\n]/.test(value) ? null : value
 }
 
+/** Fold at 75 UTF-8 bytes per line, counting the leading space of continuation lines. */
 export function foldContentLine(line: string, newline = '\r\n'): string {
-	const lines: string[] = []
-	let remaining = line
-	let firstLine = true
+	const parts: string[] = []
+	let start = 0
+	let bytes = 0
 
-	while (encoder.encode(remaining).length > (firstLine ? 75 : 74)) {
-		const limit = firstLine ? 75 : 74
-		const [part, rest] = takeUtf8Prefix(remaining, limit)
-		lines.push(firstLine ? part : ` ${part}`)
-		remaining = rest
-		firstLine = false
+	for (let index = 0; index < line.length;) {
+		const codePoint = line.codePointAt(index) as number
+		const size = utf8Length(codePoint)
+		if (bytes + size > 75) {
+			parts.push(line.slice(start, index))
+			start = index
+			bytes = 1
+		}
+		bytes += size
+		index += codePoint > 0xffff ? 2 : 1
 	}
 
-	lines.push(firstLine ? remaining : ` ${remaining}`)
-	return lines.join(newline)
+	parts.push(line.slice(start))
+	return parts.join(`${newline} `)
 }
 
 export function unfoldContentLines(value: string): string[] {
@@ -37,14 +40,8 @@ export function unfoldContentLines(value: string): string[] {
 	return unfolded
 }
 
-function takeUtf8Prefix(value: string, limit: number): [string, string] {
-	let bytes = 0
-	let end = 0
-	for (const character of value) {
-		const characterBytes = encoder.encode(character).length
-		if (bytes + characterBytes > limit) break
-		bytes += characterBytes
-		end += character.length
-	}
-	return [value.slice(0, end), value.slice(end)]
+function utf8Length(codePoint: number): number {
+	if (codePoint < 0x80) return 1
+	if (codePoint < 0x800) return 2
+	return codePoint < 0x10000 ? 3 : 4
 }
