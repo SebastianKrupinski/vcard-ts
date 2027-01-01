@@ -7,6 +7,12 @@ A typed TypeScript library for reading, editing, and serializing vCard 3.0 and
 It also preserves property order, groups, parameters, extension properties,
 and escaped text, while supporting folded content lines.
 
+## Installation
+
+```sh
+npm install @sebastiankrupinski/vcard-ts
+```
+
 ## Quick start
 
 `deserialize` reads every vCard in a string and returns an array. The same
@@ -14,7 +20,7 @@ array can be passed directly to `serialize` after it has been inspected or
 edited.
 
 ```ts
-import { deserialize, serialize } from 'vcard-ts'
+import { deserialize, serialize } from '@sebastiankrupinski/vcard-ts'
 
 const input = [
   'BEGIN:VCARD',
@@ -43,7 +49,7 @@ error naming the card and line instead of losing that data.
 Use `deserializeCard` when the input must contain exactly one card:
 
 ```ts
-import { deserializeCard } from 'vcard-ts'
+import { deserializeCard } from '@sebastiankrupinski/vcard-ts'
 
 const card = deserializeCard(input)
 ```
@@ -59,7 +65,7 @@ runtime values throw instead of falling back to another version.
 import {
   createCard, serialize, VPropertyNameType, VPropertyNameValue,
   VPropertyTextType, VPropertyUriType,
-} from 'vcard-ts'
+} from '@sebastiankrupinski/vcard-ts'
 
 const card = createCard('4.0')
 card.add(new VPropertyTextType('FN', 'Jane Doe'))
@@ -217,16 +223,26 @@ and `offset` (in minutes). Fields that a value doesn't include are `null`, so
 `BDAY:--0412` has no `year`.
 
 ```ts
+import { VPropertyDateValue } from '@sebastiankrupinski/vcard-ts'
+
 const birthday = card.birthDay?.value
 
-console.log(birthday?.month)
-console.log(birthday?.source) // the original text, such as --0412
+if (birthday instanceof VPropertyDateValue) {
+  console.log(birthday.month)
+  console.log(birthday.source) // the original text, such as --0412
+}
 ```
 
+A temporal property can hold a date, time, date and time, timestamp, or text, so
+narrow it with `instanceof` first. The other classes are `VPropertyTimeValue`,
+`VPropertyDateTimeValue` (with `date` and `time` parts), and
+`VPropertyTimestampValue`.
+
 A value that hasn't changed is written back exactly as it was read. Once you
-edit a value, or change `card.version`, it's written in the standard form for
+edit a value, or change `card.version`, a valid date or time is written in the standard form for
 the card's version: extended for 3.0 (`1985-04-12T10:22:00Z`) and basic for 4.0
-(`19850412T102200Z`).
+(`19850412T102200Z`). Fractional seconds aren't exposed as a field and are dropped
+at that point.
 
 Text that isn't a valid date, such as `BDAY:garbage`, leaves the fields `null`
 but stays available through `source` and is still written back unchanged.
@@ -366,6 +382,18 @@ const everyCard = serialize(cards)
 Serialized output uses CRLF line endings and folds content lines at 75 UTF-8
 bytes.
 
+`serialize` does not check that required properties are present, so add `FN` (and
+`N` for vCard 3.0) before writing a card; `deserialize` rejects cards without them.
+It throws if a property name, group, or parameter name contains anything other than
+letters, digits, and hyphens, or if a property is named `BEGIN` or `END`.
+
+### Changing a card's version
+
+Setting `card.version` updates `VERSION` and rewrites dates and times in the new
+version's standard form. Text that isn't a valid date or time is kept as it was.
+Nothing else is converted: for example, an `ENCODING=b` photo, a `TYPE=pref`
+parameter, or a `37.38;-122.08` `GEO` value keeps its vCard 3.0 form in a 4.0 card.
+
 ## Supported standards
 
 - vCard 3.0 from RFC 2426
@@ -378,9 +406,8 @@ organization, and client-PID-map values are decoded into dedicated value
 models. Other registered and extension properties use the generic property
 model so they can still be read and serialized.
 
-vCard 2.1 is intentionally unsupported. The `N` and `ADR` models expose one
-string per structured component, and vCard 3.0 `AGENT` values are treated as
-text.
+vCard 2.1 is intentionally unsupported, and vCard 3.0 `AGENT` values are treated
+as text.
 
 ## Validation
 
@@ -414,3 +441,7 @@ npm run check
 
 `npm run check` runs the TypeScript check, test suite, and package build. The
 package requires Node.js 20 or newer.
+
+## License
+
+[MIT](LICENSE)
