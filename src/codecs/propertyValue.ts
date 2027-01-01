@@ -1,5 +1,9 @@
 import { normalizeNewlines } from './contentLine'
 
+/**
+ * Decode text escapes. Some apps escape punctuation that doesn't need it, such as \" or \:,
+ * so the backslash is dropped. Before a letter or digit it is kept as literal text.
+ */
 export function decodePropertyValue(value: string): string {
 	let decoded = ''
 	for (let index = 0; index < value.length; index++) {
@@ -14,10 +18,14 @@ export function decodePropertyValue(value: string): string {
 
 		const escaped = value[++index]
 		if (escaped.toLowerCase() === 'n') decoded += '\n'
-		else if (escaped === '\\' || escaped === ',' || escaped === ';') decoded += escaped
-		else throw new Error(`Invalid text escape: \\${escaped}`)
+		else decoded += /[a-z0-9]/i.test(escaped) ? `\\${escaped}` : escaped
 	}
 	return decoded
+}
+
+/** Undo text escaping that some apps wrongly apply to URIs, where a backslash is never valid. */
+export function unescapeUri(value: string): string {
+	return value.replace(/\\([:,;])/g, '$1')
 }
 
 export function encodePropertyValue(value: string): string {

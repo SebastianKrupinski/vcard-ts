@@ -1,3 +1,4 @@
+import { unescapeUri } from "../codecs/propertyValue"
 import { VParameterValueOptions } from "../parameters/VParameterTypes"
 import { VPropertyValueBase } from "./VPropertyValueBase"
 
@@ -13,6 +14,7 @@ export class VPropertyUriValue extends VPropertyValueBase {
 	}
 
 	deserialize(value: string): VPropertyUriValue {
+		value = unescapeUri(value)
 		const separator = value.indexOf(':')
 		if (separator === -1) {
 			this._scheme = ''

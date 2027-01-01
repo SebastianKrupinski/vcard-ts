@@ -1,7 +1,7 @@
 # vCard fixtures
 
-These fixtures are synthetic and contain no personal data. Each file covers a
-specific parser behavior rather than imitating a particular contact provider.
+These fixtures contain no personal data. Except for `apps/`, they are synthetic,
+and each file covers a specific parser behavior.
 
 - `valid/v3-basic.vcf`: common vCard 3.0 fields
 - `valid/v3-conformance.vcf`: vCard 3.0 time zone, coordinates, inline binary,
@@ -18,3 +18,12 @@ specific parser behavior rather than imitating a particular contact provider.
 
 Every valid fixture participates in a semantic deserialize, serialize, and
 deserialize round-trip test.
+
+## App exports
+
+`apps/` holds cards exported from real applications, copied from the
+[ez-vcard](https://github.com/mangstadt/ez-vcard) test suite at commit
+`d42aebbfac76f813da1845ea90658072cfdb7b6e` under the license in `apps/LICENSE`.
+
+Two changes were made: embedded photos were cut to their first lines, so they no
+longer contain an image, and the doubled line endings in `iphone.vcf` were repaired.

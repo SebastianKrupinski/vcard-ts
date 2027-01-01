@@ -1,0 +1,29 @@
+BEGIN:VCARD
+VERSION:3.0
+PRODID:-//Apple Inc.//iOS 5.0.1//EN
+N:Doe;John;Richter,James;Mr.;Sr.
+FN:Mr. John Richter James Doe Sr.
+NICKNAME:Johny
+ORG:IBM;Accounting
+TITLE:Money Counter
+item1.EMAIL;type=INTERNET;type=pref:john.doe@ibm.com
+TEL;type=CELL;type=VOICE;type=pref:905-555-1234
+TEL;type=HOME;type=VOICE:905-666-1234
+TEL;type=WORK;type=VOICE:905-777-1234
+TEL;type=HOME;type=FAX:905-888-1234
+TEL;type=WORK;type=FAX:905-999-1234
+TEL;type=PAGER:905-111-1234
+item2.TEL:905-222-1234
+item2.X-ABLabel:_$!<AssistantPhone>!$_
+item3.ADR;type=HOME;type=pref:;;Silicon Alley 5,;New York;New York;12345;United States of America
+item3.X-ABADR:Silicon Alley
+item4.ADR;type=WORK:;;Street4\nBuilding 6\nFloor 8;New York;;12345;USA
+item4.X-ABADR:Street 4, Building 6,\n Floor 8\nNew York\nUSA
+item5.URL;type=pref:http\://www.ibm.com
+item5.X-ABLabel:_$!<HomePage>!$_
+BDAY;value=date:2012-06-06
+PHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRgABAQAAAQABAAD/4QBYRXhpZgAATU0AKgAA
+ AAgAAgESAAMAAAABAAEAAIdpAAQAAAABAAAAJgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAA
+ ABQKADAAQAAAABAAABQAAAAAD/2wBDAAIBAQIBAQICAQICAgICAwUDAwMDAwYEBAMFBwYHBwcG
+ BgYHCAsJBwgKCAYGCQ0JCgsLDAwMBwkNDg0MDgsMDAv/2wBDAQICAgMCAwUDAwULCAYICwsLCw
+END:VCARD

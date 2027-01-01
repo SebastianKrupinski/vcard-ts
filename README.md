@@ -58,7 +58,7 @@ const card = deserializeCard(input)
 
 Add typed properties directly to a new card:
 
-`createCard()` defaults to 4.0. It accepts only `'3.0'` or `'4.0'`; unsupported
+`createCard()` and `new VCard()` default to 4.0. `createCard` accepts only `'3.0'` or `'4.0'`; unsupported
 runtime values throw instead of falling back to another version.
 
 ```ts
@@ -119,9 +119,19 @@ Strings for structured properties use the vCard format, as in
 item, so pass an array for several. To read text that's already encoded for a vCard
 line, use `new VPropertyTextType('NOTE').deserialize('Doe\\, Jane')`.
 
-Encoded text accepts `\\`, `\,`, `\;`, and `\n` (or `\N`). Unsupported escapes
-such as `\:` and trailing unpaired backslashes are rejected. Literal text passed
-to a text constructor or assigned to `.value` is escaped automatically.
+Encoded text uses `\\`, `\,`, `\;`, and `\n` (or `\N`). Some apps also escape other
+punctuation, so `\"` and `\:` are read as `"` and `:`. A backslash before any other
+letter or digit is kept as text, and a trailing unpaired backslash is rejected.
+Literal text passed to a text constructor or assigned to `.value` is escaped
+automatically.
+
+### Input from other apps
+
+These common mistakes are accepted and written back in the correct form:
+
+- `\:`, `\,`, and `\;` in URIs, as in `URL:http\://example.com`
+- `PHOTO;BASE64:`, which is read as `ENCODING=b`
+- Whitespace inside base64 data
 
 `VALUE` is only written when a property's value isn't the type readers assume, as
 with a URI in `TEL` or text in `BDAY`. An existing `VALUE` that still matches is kept.
@@ -438,6 +448,10 @@ representations carrying the same `ALTID` count as one logical property.
 npm install
 npm run check
 ```
+
+Tests are split into `tests/unit`, for codecs and individual property classes, and
+`tests/integration`, for reading and writing whole cards. `npm run test:unit` and
+`npm run test:integration` run one group.
 
 `npm run check` runs the TypeScript check, test suite, and package build. The
 package requires Node.js 20 or newer.
