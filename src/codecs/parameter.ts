@@ -9,6 +9,14 @@ export function decodeParameters(source: string): { params: VParameterCollection
 	const params: VParameterCollectionInterface = new VParameterCollection()
 	let remaining = source
 	while (remaining.startsWith(';')) {
+		// Apple's Address Book writes the vCard 2.1 form PHOTO;BASE64: in 3.0 cards.
+		const bareEncoding = remaining.match(/^;BASE64(?=[;:])/i)
+		if (bareEncoding) {
+			remaining = remaining.slice(bareEncoding[0].length)
+			params.ENCODING ??= parseParameter('ENCODING', 'b')
+			continue
+		}
+
 		const result = extractParameter(remaining.slice(1))
 		if (!result) throw new Error(`Invalid property parameter: ${source}`)
 		remaining = result.remainder.trimStart()

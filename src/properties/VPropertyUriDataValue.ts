@@ -1,3 +1,4 @@
+import { unescapeUri } from '../codecs/propertyValue'
 import { VParameterValueOptions } from '../parameters/VParameterTypes'
 import { VPropertyValueBase } from './VPropertyValueBase'
 
@@ -15,6 +16,7 @@ export class VPropertyUriDataValue extends VPropertyValueBase {
 	}
 
 	deserialize(value: string): VPropertyUriDataValue {
+		value = unescapeUri(value)
 		// Format: data:[<mimetype>][;base64],<data>
 		// PHOTO:data:image/jpeg;base64,MIICajCCAdOgAwIBAgICBEUwDQYJKoZIhv
 		if (/^data:/i.test(value)) {

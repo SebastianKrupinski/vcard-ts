@@ -10,8 +10,9 @@ export class VPropertyBinaryValue extends VPropertyValueBase {
 		this._data = data
 	}
 
+	/** Whitespace isn't part of base64, but some apps leave it behind when folding lines. */
 	deserialize(value: string): VPropertyBinaryValue {
-		this._data = value
+		this._data = value.replace(/\s+/g, '')
 		return this
 	}
 

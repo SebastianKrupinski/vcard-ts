@@ -8,4 +8,5 @@ Initial release.
 - Preserve property order, groups, parameters, extension properties, and the
   original form of unedited dates and parameters.
 - Reject malformed input with an error instead of dropping data.
+- Accept common mistakes in cards exported from Gmail and Apple apps.
 - Ship ES module and CommonJS builds with type declarations.

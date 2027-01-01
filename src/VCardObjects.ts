@@ -19,10 +19,10 @@ import {
 
 export class VCard implements VCardInterface {
 
-	private _version: VCardVersion = VCardVersion.V3_0
+	private _version: VCardVersion
 	private readonly _properties: VPropertyBaseInterface[]
 
-	constructor(version: VCardVersion = VCardVersion.V3_0, properties: readonly VPropertyBaseInterface[] = []) {
+	constructor(version: VCardVersion = VCardVersion.V4_0, properties: readonly VPropertyBaseInterface[] = []) {
 		this._version = version
 		this._properties = [...properties]
 	}

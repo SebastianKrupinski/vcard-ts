@@ -1,3 +1,4 @@
+import { unescapeUri } from "../codecs/propertyValue"
 import { VPropertyUriValue } from "./VPropertyUriValue"
 
 /** Write a coordinate without an exponent, which neither GEO form allows. */
@@ -31,6 +32,7 @@ export class VPropertyUriGeoValue extends VPropertyUriValue {
 	}
 
 	deserialize(value: string): VPropertyUriGeoValue {
+		value = unescapeUri(value)
 		const uri = /^geo:/i.test(value)
 		const coordinates = uri
 			? value.match(/^geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(,-?\d+(?:\.\d+)?)?((?:;[^\r\n]*)?)$/i)
